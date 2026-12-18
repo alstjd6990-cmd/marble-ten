@@ -1,0 +1,8 @@
+{
+	"appId": "com.alstjd6990.marbleten",
+	"appName": "구슬 텐",
+	"webDir": "www",
+	"packageClassList": [
+		"HapticsPlugin"
+	]
+}
