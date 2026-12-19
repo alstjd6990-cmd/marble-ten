@@ -6,11 +6,12 @@ workflows:
     integrations:
       app_store_connect: codemagic
     environment:
+      groups:
+        - signing
       node: 20
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.alstjd6990.marbleten
+      vars:
+        BUNDLE_ID: com.alstjd6990.marbleten
     scripts:
       - name: 패키지 설치
         script: npm install
@@ -19,8 +20,14 @@ workflows:
       - name: 빌드 번호 올리기
         script: |
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
-      - name: 서명 설정 적용
-        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: 서명 파일 만들기와 가져오기
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
       - name: IPA 빌드
         script: |
           xcode-project build-ipa \
