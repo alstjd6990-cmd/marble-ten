@@ -14,7 +14,7 @@ workflows:
         BUNDLE_ID: com.alstjd6990.marbleten
     scripts:
       - name: 패키지 설치
-        script: npm install
+        script: npm install && npm install --no-save typescript
       - name: iOS 프로젝트 동기화
         script: npx cap sync ios
       - name: 빌드 번호 올리기
