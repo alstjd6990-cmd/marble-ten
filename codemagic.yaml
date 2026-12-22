@@ -20,6 +20,7 @@ workflows:
       - name: 빌드 번호 올리기
         script: |
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' "s/MARKETING_VERSION = 1.0;/MARKETING_VERSION = 1.0.1;/g" ios/App/App.xcodeproj/project.pbxproj
       - name: 서명 파일 만들기와 가져오기
         script: |
           keychain initialize
