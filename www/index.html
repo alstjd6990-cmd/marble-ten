@@ -150,6 +150,10 @@ button.skip{color:var(--mute);background:none;box-shadow:none}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 
 .hint{margin-bottom:0}.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 0;min-height:32px}.hrow #msg{margin:0;font-size:13px;flex:1;min-width:0}.hb{display:flex;gap:6px;flex:none}.hrow .sndb{position:static;top:auto;right:auto;padding:5px 12px}
+/* glass marble v1.0.2 */
+.cell{place-items:end center}
+.cell .m{width:84%;margin-bottom:4%}
+.sk .pv{margin-top:10px;width:54px;height:54px}
 </style>
 </head>
 <body>
@@ -202,7 +206,13 @@ const TONG='<path d="M17 30Q20 33 23 30" fill="none" stroke="'+INK+'" stroke-wid
 const OO='<ellipse cx="20" cy="31" rx="1.5" ry="1.9" fill="#7a2340"/>';
 const LOOK=[[EYE,SMILE],[EYE,OPEN],[WINK,SMILE],[EYE,CAT],[ARC,OPEN],[ARC,SMILE],[BIG,OPEN],[BIG,OO],[EYE,TONG]];
 const CHEEK='<ellipse cx="8.5" cy="29" rx="2.6" ry="1.6" fill="#ff6f91" opacity=".5"/><ellipse cx="31.5" cy="29" rx="2.6" ry="1.6" fill="#ff6f91" opacity=".5"/>';
-const SHINE='<ellipse cx="12" cy="9" rx="5.2" ry="2.8" fill="#fff" opacity=".42" transform="rotate(-35 12 9)"/>';
+const SHINE='<circle cx="20" cy="20" r="19.2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3"/><path d="M5.5 24Q5 33.5 13.5 37Q9 31.5 8.3 24Z" fill="#fff" opacity=".3"/><path d="M34.5 22Q35 30 29 35.5Q33 29 33 22Z" fill="#fff" opacity=".18"/><ellipse cx="13.5" cy="9.2" rx="7.6" ry="4.1" fill="#fff" opacity=".6" transform="rotate(-34 13.5 9.2)"/><circle cx="29.5" cy="11" r="1.7" fill="#fff" opacity=".92"/><circle cx="32.3" cy="14.6" r=".8" fill="#fff" opacity=".75"/>';
+const HEADT={hat:6,pty:6,chf:6,crn:7,cap:9,fir:7,pro:8},CORN=['flw','str','rib','hrt','sno'];
+function liftF(id,f){
+  if(HEADT[id]!=null)return '<g transform="translate(20 1.5) scale(.82 '+(id==='fir'?.45:.55)+') translate(-20 -'+HEADT[id]+')">'+f+'</g>';
+  if(CORN.includes(id))return '<g transform="translate(8 1) scale(.8) translate(-9 -6)">'+f+'</g>';
+  if(id==='hal')return '<g transform="translate(0 -3.5)">'+f+'</g>';
+  return f}
 const STAR='<polygon points="20,5.5 22.4,10.6 28,11.3 23.9,15.1 25,20.6 20,17.9 15,20.6 16.1,15.1 12,11.3 17.6,10.6" fill="#fff6b0" stroke="#c77a00" stroke-width="1.1" stroke-linejoin="round"/>';
 const CLK='<circle cx="31" cy="9" r="6.8" fill="#fff" stroke="#2b8cff" stroke-width="1.8"/><path d="M31 4.8V9.2L34 11" fill="none" stroke="#2b8cff" stroke-width="1.6" stroke-linecap="round"/>';
 const BMB='<path d="M31 3.2Q33 0.5 36 1.5" fill="none" stroke="#8a6a3a" stroke-width="1.5" stroke-linecap="round"/><circle cx="36.3" cy="1.4" r="1.6" fill="#ff5d3a"/><circle cx="31" cy="10" r="6.6" fill="#2b2340" stroke="#fff" stroke-width="1.2"/><ellipse cx="29" cy="8" rx="1.8" ry="1.1" fill="#fff" opacity=".6"/>';
@@ -242,16 +252,53 @@ function skinSvg(id,h){
 function paint(m,v,t,sk){
   sk=sk||S.skin;
   const h=v<0?46:HUE[v-1];
-  const top=v<0?STAR:'<text x="20" y="20.5" font-size="22">'+v+'</text>';
-  const lk=v<0?[ARC,OPEN]:LOOK[v-1];
-  const sf=v<0?['','']:skinSvg(sk,h);
+  const top=v<0?STAR:'<text x="20" y="21" font-size="24">'+v+'</text>';
+  const bo=v<0?null:BODY[sk];const lk=v<0?[ARC,OPEN]:(bo?[PEYES,PMOUTH]:LOOK[v-1]);
+  const sf0=v<0?['','']:skinSvg(sk,h);const sf=[sf0[0],liftF(sk,sf0[1])];
   const bd=v<0?'':(t==='t'?CLK:t==='b'?BMB:'');
-  m.innerHTML='<svg viewBox="0 0 40 40">'+sf[0]+SHINE+top+'<g transform="translate(2 6) scale(.9)">'+CHEEK+lk[0]+lk[1]+'</g>'+sf[1]+bd+'</svg>';
+  m.innerHTML='<svg viewBox="0 0 40 40">'+sf[0]+(bo?bo.fx:SHINE)+top+'<g transform="translate(2 6) scale(.9)">'+CHEEK+lk[0]+lk[1]+'</g>'+sf[1]+bd+'</svg>';
   m.style.border='';
   if(v<0){m.style.background='radial-gradient(circle at 35% 25%,#fff3a8,#ffd54a 50%,#ffb300)';m.style.boxShadow='';return}
-  m.style.background='radial-gradient(circle at 35% 25%,hsl('+h+' 100% 84%),hsl('+h+' 92% 64%) 48%,hsl('+h+' 85% 52%))';
-  m.style.boxShadow='0 3px 0 hsl('+h+' 70% 32%/.55),inset 0 -3px 0 hsl('+h+' 80% 40%/.3),0 6px 8px rgba(0,0,0,.25)';
+  if(bo){m.style.background=bo.bg(h);m.style.boxShadow=bo.sh(h);return}
+  m.style.background='radial-gradient(circle at 32% 22%,hsl('+h+' 100% 94%) 0,hsl('+h+' 100% 80%) 20%,hsl('+h+' 92% 63%) 52%,hsl('+h+' 86% 50%) 82%,hsl('+h+' 80% 42%))';
+  m.style.boxShadow='inset 0 0 0 1.5px hsl('+h+' 100% 90%/.75),inset 0 -6px 10px hsl('+h+' 100% 82%/.45),inset 0 4px 8px rgba(255,255,255,.22),0 3px 0 hsl('+h+' 70% 32%/.5),0 7px 10px rgba(60,40,120,.25)';
 }
+
+/* premium bubble bodies */
+const RING='<circle cx="20" cy="20" r="16.4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>';
+const SPK=(x,y,k,o)=>'<path transform="translate('+x+' '+y+') scale('+k+')" d="M0-4Q0 0 4 0Q0 0 0 4Q0 0-4 0Q0 0 0-4Z" fill="#fff" opacity="'+(o||.95)+'"/>';
+const GL2='<ellipse cx="14" cy="8.6" rx="8.4" ry="4.3" fill="#fff" opacity=".7" transform="rotate(-32 14 8.6)"/><path d="M30.5 33Q35.3 28.5 35.8 22.5Q36.8 31 28.5 36Z" fill="#fff" opacity=".5"/><circle cx="30" cy="10.5" r="1.6" fill="#fff" opacity=".95"/>';
+const PEYES='<ellipse cx="14" cy="25.4" rx="2.9" ry="3.6" fill="#1b2a6b"/><ellipse cx="26" cy="25.4" rx="2.9" ry="3.6" fill="#1b2a6b"/><circle cx="15.1" cy="23.8" r="1.25" fill="#fff"/><circle cx="27.1" cy="23.8" r="1.25" fill="#fff"/><circle cx="13" cy="27.2" r=".65" fill="#fff"/><circle cx="25" cy="27.2" r=".65" fill="#fff"/>';
+const PMOUTH='<path d="M17 29.4Q20 36 23 29.4Z" fill="#a8205a"/><ellipse cx="20" cy="32.6" rx="1.7" ry="1" fill="#ff7fa8"/>';
+const BODY={
+ bub:{bg:h=>'radial-gradient(circle at 50% 108%,hsl('+h+' 100% 76%/.9),transparent 58%),conic-gradient(from 210deg,#ffd0ea,#d3c2ff,#aee0ff,#bff7e6,#fff2b8,#ffd0ea)',
+  sh:h=>'inset 0 0 0 2.5px rgba(255,255,255,.92),inset 0 -7px 12px hsl('+h+' 100% 85%/.55),0 6px 10px rgba(120,100,200,.28)',
+  fx:RING+GL2+SPK(32,16,1.3)+SPK(9,32,.9,.8)},
+ soap:{bg:h=>'radial-gradient(circle at 50% 50%,rgba(255,255,255,.1) 0,rgba(255,255,255,.14) 52%,hsl('+h+' 100% 80%/.6) 86%,rgba(255,170,225,.65) 100%)',
+  sh:h=>'inset 0 0 0 2px rgba(255,255,255,.92),inset 3px 0 9px rgba(120,210,255,.75),inset -3px 0 9px rgba(255,150,220,.75),0 5px 9px rgba(120,100,200,.2)',
+  fx:RING+GL2+SPK(8,15,.8,.8)},
+ pearl:{bg:h=>'radial-gradient(circle at 72% 92%,hsl('+h+' 85% 82%/.9),transparent 55%),radial-gradient(circle at 34% 26%,#fff 0,#fff5fb 30%,#f2dcef 62%,#dcc5ea)',
+  sh:h=>'inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 -6px 10px rgba(205,170,225,.5),0 3px 0 rgba(160,130,190,.45),0 7px 10px rgba(120,90,160,.25)',
+  fx:GL2+'<ellipse cx="28" cy="30" rx="6" ry="3" fill="#ffd0ea" opacity=".4"/>'},
+ crys:{bg:h=>'linear-gradient(135deg,hsl('+h+' 100% 94%) 0,hsl('+h+' 95% 72%) 34%,hsl('+h+' 90% 52%) 50%,hsl('+h+' 100% 80%) 66%,hsl('+h+' 100% 92%))',
+  sh:h=>'inset 0 0 0 2px rgba(255,255,255,.85),inset 0 -5px 9px hsl('+h+' 100% 90%/.5),0 4px 0 hsl('+h+' 60% 35%/.5),0 8px 10px rgba(40,30,120,.25)',
+  fx:'<g stroke="#fff" stroke-opacity=".55" stroke-width=".8" fill="none" stroke-linejoin="round"><path d="M20 3L33.5 11.5V28.5L20 37L6.5 28.5V11.5Z"/><path d="M20 3V20M6.5 11.5L20 20M33.5 11.5L20 20M20 20V37"/></g>'+GL2+SPK(33,30,1)},
+ cdy:{bg:h=>'repeating-conic-gradient(from 0deg,hsl('+h+' 100% 82%) 0 18deg,#fff 18deg 36deg)',
+  sh:h=>'inset 0 0 0 2px rgba(255,255,255,.92),inset 0 -6px 10px hsl('+h+' 100% 70%/.45),0 4px 0 hsl('+h+' 70% 40%/.45),0 7px 10px rgba(120,60,120,.22)',
+  fx:'<circle cx="20" cy="13" r="9" fill="#fff" opacity=".4"/>'+RING+GL2},
+ aur:{bg:h=>'radial-gradient(circle at 70% 90%,hsl('+h+' 100% 68%/.7),transparent 55%),linear-gradient(165deg,#1d2a74 0,#2bd0b2 48%,#a56bff 78%,#ff9ad5)',
+  sh:h=>'inset 0 0 0 2px rgba(255,255,255,.75),inset 0 -6px 12px rgba(255,255,255,.22),0 6px 10px rgba(40,40,120,.35)',
+  fx:RING+GL2+SPK(8,30,.9)+SPK(33,27,.7,.8)},
+ gal:{bg:h=>'radial-gradient(circle at 70% 78%,hsl('+h+' 100% 62%/.65),transparent 52%),radial-gradient(circle at 30% 26%,#7a68e8 0,#2e2877 46%,#0f0c3d 100%)',
+  sh:h=>'inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -6px 12px rgba(150,130,255,.35),0 6px 10px rgba(30,20,90,.4)',
+  fx:'<g fill="#fff"><circle cx="9" cy="14" r=".8"/><circle cx="31" cy="8" r="1"/><circle cx="33" cy="22" r=".7"/><circle cx="12" cy="33" r=".8"/><circle cx="27" cy="34" r=".6"/><circle cx="6.5" cy="23" r=".6"/></g>'+SPK(30,14,1.2)+SPK(10,9,.8,.85)+'<ellipse cx="14" cy="8.6" rx="7.5" ry="3.6" fill="#fff" opacity=".35" transform="rotate(-32 14 8.6)"/>'+RING},
+ holo:{bg:h=>'radial-gradient(circle at 34% 26%,rgba(255,255,255,.75) 0,transparent 32%),conic-gradient(from 30deg,#ff9ad5,#ffd36e,#a6ff9e,#6fd8ff,#b69cff,#ff9ad5)',
+  sh:h=>'inset 0 0 0 2px hsl('+h+' 100% 94%),inset 0 -6px 12px hsl('+h+' 100% 70%/.55),0 6px 10px rgba(120,80,180,.3)',
+  fx:RING+GL2+SPK(31,30,.9)},
+ gold:{bg:h=>'linear-gradient(145deg,#fff6bf 0,#ffd54a 28%,#d99a12 52%,#fff0a0 70%,#e0a820 100%)',
+  sh:h=>'inset 0 0 0 2px #fff6c9,inset 0 -6px 10px hsl('+h+' 100% 60%/.35),0 4px 0 #8a5a00,0 8px 10px rgba(110,70,0,.35)',
+  fx:RING+GL2+SPK(8,30,.9)}
+};
 const SK=[
  {id:'n',n:'기본',d:'',g:0,v:()=>0},
  {id:'ear',n:'고양이 귀',d:'구슬 누적',g:3000,v:()=>S.cleared},
@@ -282,7 +329,16 @@ const SK=[
  {id:'pro',n:'프로펠러 모자',d:'★ 보너스 구슬 만든 수',g:1200,v:()=>S.stars},
  {id:'mon',n:'외눈 안경',d:'도달 단계',g:28,v:()=>S.bestStage},
  {id:'wng',n:'천사 날개',d:'한 판 최고 구슬 수',g:2500,v:()=>S.bestRun},
- {id:'bea',n:'곰 귀',d:'구슬 누적',g:100000,v:()=>S.cleared}
+ {id:'bea',n:'곰 귀',d:'구슬 누적',g:100000,v:()=>S.cleared},
+ {id:'bub',n:'무지개 거품',d:'구슬 누적',g:8000,v:()=>S.cleared},
+ {id:'soap',n:'비눗방울',d:'플레이한 판 수',g:200,v:()=>S.played},
+ {id:'pearl',n:'진주',d:'누적 출석(일)',g:60,v:()=>S.days},
+ {id:'crys',n:'수정',d:'도달 단계',g:32,v:()=>S.bestStage},
+ {id:'cdy',n:'캔디',d:'일일 미션 완료',g:220,v:()=>S.mdone},
+ {id:'aur',n:'오로라',d:'한 판 최고 구슬 수',g:2000,v:()=>S.bestRun},
+ {id:'gal',n:'은하',d:'구슬 누적',g:70000,v:()=>S.cleared},
+ {id:'holo',n:'홀로그램',d:'★ 보너스 구슬 만든 수',g:1800,v:()=>S.stars},
+ {id:'gold',n:'황금',d:'도달 단계',g:60,v:()=>S.bestStage}
 ];
 SK.forEach(s=>{s.ok=()=>s.v()>=s.g});
 function build(){
